@@ -9,6 +9,7 @@ import { LANGS, langOf, pickVoice, translateText } from '../../lib/translate';
 // translate itself.
 
 type Side = 'mine' | 'theirs';
+type MicState = 'unknown' | 'prompt' | 'granted' | 'denied' | 'none';
 type Status = 'idle' | 'listening' | 'translating' | 'speaking';
 interface Line { id: number; side: Side; heard: string; said: string; fromLang: string; toLang: string; failed?: boolean }
 
@@ -33,7 +34,7 @@ function loadPrefs(): { mine: string; theirs: string; keep: boolean; slow: boole
 }
 
 const ERRORS: Record<string, string> = {
-  'not-allowed': 'Ovie isn’t allowed to use the microphone. Allow it in the browser’s site settings, then try again.',
+  'not-allowed': 'Ovie isn’t allowed to use the microphone yet.',
   'service-not-allowed': 'This browser won’t let Ovie listen. Try Chrome on a phone.',
   'audio-capture': 'No microphone found. Connect the headset or check the phone’s microphone.',
   network: 'Listening needs the internet, and this browser couldn’t reach its speech service. Try Chrome on a phone.',
@@ -50,6 +51,30 @@ export function TranslateScreen() {
   const [typed, setTyped] = useState('');
   const canListen = !!recCtor();
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const [mic, setMic] = useState<MicState>('unknown');
+
+  // Ask the browser whether the microphone is already allowed, and keep watching in case it changes.
+  useEffect(() => {
+    let status: PermissionStatus | undefined;
+    const update = () => status && setMic(status.state as MicState);
+    navigator.permissions?.query({ name: 'microphone' as PermissionName })
+      .then((st) => { status = st; update(); st.addEventListener?.('change', update); })
+      .catch(() => { /* this browser can't say; the button still works */ });
+    return () => status?.removeEventListener?.('change', update);
+  }, []);
+
+  const allowMic = async () => {
+    setError('');
+    if (!navigator.mediaDevices?.getUserMedia) { setMic('denied'); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+      setMic('granted');
+    } catch (e) {
+      const name = (e as { name?: string })?.name;
+      setMic(name === 'NotFoundError' ? 'none' : 'denied');
+    }
+  };
 
   const recRef = useRef<Rec | null>(null);
   const activeRef = useRef<Side | null>(null); // the side we're meant to be listening for (null = stopped)
@@ -149,6 +174,7 @@ export function TranslateScreen() {
     rec.onerror = (e) => {
       if (e.error === 'no-speech' || e.error === 'aborted') return; // quiet: just go round again
       fatal = true;
+      if (e.error === 'not-allowed') setMic('denied');
       setError(ERRORS[e.error] ?? `The microphone stopped (${e.error}).`);
     };
     rec.onend = async () => {
@@ -212,6 +238,7 @@ export function TranslateScreen() {
 
         {!canListen && <p className="tr-note">This browser can’t listen. Open Ovie in Chrome on a phone to talk; you can still type below.</p>}
         {error && <p className="tr-note tr-error" role="alert">{error}</p>}
+        {canListen && mic !== 'granted' && <MicHelp state={mic} onAllow={allowMic} />}
 
         <div className="tr-lines" ref={listRef} aria-live="polite">
           {lines.length === 0 && !interim && (
@@ -251,5 +278,40 @@ export function TranslateScreen() {
         </form>
       </div>
     </Screen>
+  );
+}
+
+/** The "Allow microphone" button, and, if the phone has already said no, how to change that. */
+function MicHelp({ state, onAllow }: { state: MicState; onAllow: () => void }) {
+  if (state === 'none') return <p className="tr-note tr-error">No microphone found. Connect the headset or check the phone’s microphone, then tap a language.</p>;
+  if (state !== 'denied') {
+    return (
+      <div className="tr-mic">
+        <button type="button" className="btn btn-primary" onClick={onAllow}><Mic size={20} /> Allow microphone</button>
+        <span>Tap it, then choose <b>Allow</b> when the phone asks.</span>
+      </div>
+    );
+  }
+  const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  return (
+    <div className="tr-mic denied">
+      <p><b>The phone has blocked the microphone for Ovie.</b> Only the phone’s settings can undo that; Ovie isn’t allowed to change it itself. Then come back and tap the button.</p>
+      {iphone ? (
+        <ol>
+          <li>Open the <b>Settings</b> app.</li>
+          <li>Go to <b>Apps</b> → <b>Safari</b> (older iPhones: just <b>Safari</b>).</li>
+          <li>Tap <b>Microphone</b> and choose <b>Allow</b> (or <b>Ask</b>).</li>
+          <li>Also check <b>Settings → Siri</b> is switched on: iPhones need it to understand speech.</li>
+        </ol>
+      ) : (
+        <ol>
+          <li>Open the <b>Chrome</b> app (not Ovie).</li>
+          <li>Tap <b>⋮</b> (top right) → <b>Settings</b> → <b>Site settings</b> → <b>Microphone</b>.</li>
+          <li>Under <b>Blocked</b>, tap <b>denbrotech.github.io</b> and choose <b>Allow</b>.</li>
+          <li>Also check: phone <b>Settings</b> → <b>Apps</b> → <b>Chrome</b> → <b>Permissions</b> → <b>Microphone</b> is allowed.</li>
+        </ol>
+      )}
+      <button type="button" className="btn btn-primary" onClick={onAllow}><Mic size={20} /> Try again</button>
+    </div>
   );
 }
