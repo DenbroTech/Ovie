@@ -66,6 +66,13 @@ export function TranslateScreen() {
   const [side, setSide] = useState<Side | null>(null); // tap mode: whose turn
   const [on, setOn] = useState(false); // conversation running
   const [pct, setPct] = useState<number | null>(null);
+  const [workStart, setWorkStart] = useState<number | null>(null);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (workStart == null) return;
+    const t = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [workStart]);
   const [interim, setInterim] = useState('');
   const [error, setError] = useState('');
   const [typed, setTyped] = useState('');
@@ -130,6 +137,7 @@ export function TranslateScreen() {
     activeRef.current = null;
     setSide(null);
     setOn(false);
+    setWorkStart(null);
     setStatus('idle');
     setInterim('');
     try { recRef.current?.abort(); } catch { /* already stopped */ }
@@ -156,17 +164,28 @@ export function TranslateScreen() {
         (audio) => {
           // One sentence at a time: stop listening while it's worked out and said, then carry on.
           listener.pause(true);
+          setStatus('working');
           busy = busy.then(async () => {
             if (run !== runRef.current) return;
             setStatus('working');
             const p = prefsRef.current;
+            setWorkStart(Date.now());
             try {
               const { text, lang } = await hear(audio, [p.mine, p.theirs]);
+              setWorkStart(null);
               if (run !== runRef.current) return;
               const code = [p.mine, p.theirs].find((c) => c.split('-')[0] === lang) ?? p.mine;
               if (text && !isJunk(text)) await handle(code, text, run);
-            } catch {
-              if (run === runRef.current) setError('Ovie couldn’t make that out. Try again a little closer to the microphone.');
+            } catch (e) {
+              setWorkStart(null);
+              const why = e instanceof Error ? e.message : '';
+              if (run === runRef.current) {
+                setError(why === 'Took too long.'
+                  ? 'That took too long for this phone, so Ovie skipped it. Try shorter sentences, or use Tap to talk.'
+                  : why === 'The listening model stopped.'
+                    ? 'The listening model stopped (the phone may be low on memory). Ovie will start it again for the next sentence.'
+                    : 'Ovie couldn’t make that out. Try again a little closer to the microphone.');
+              }
             }
             if (run !== runRef.current) return;
             await new Promise((r) => setTimeout(r, 250)); // don't catch the end of our own voice
@@ -174,7 +193,7 @@ export function TranslateScreen() {
             listener.pause(false);
           });
         },
-        (talking) => { if (run === runRef.current) setStatus(talking ? 'hearing' : 'working'); },
+        (talking) => { if (run === runRef.current) setStatus(talking ? 'hearing' : 'waiting'); },
       );
     } catch (e) {
       if (run !== runRef.current) return;
@@ -287,6 +306,7 @@ export function TranslateScreen() {
   const auto = prefs.mode === 'auto' || !canTap;
   const statusText = status === 'loading' && pct != null
     ? `Downloading the listening model (first time only): ${pct}%`
+    : status === 'working' && workStart != null ? `Working out what was said… ${Math.floor((Date.now() - workStart) / 1000)}s`
     : status === 'listening' ? `Listening for ${(side === 'theirs' ? theirs : mine).name}…`
     : STATUS[status] || (auto ? `Tap Start, then talk in ${mine.name} or ${theirs.name}.` : 'Tap a language, then talk.');
 
