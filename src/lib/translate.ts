@@ -1,11 +1,12 @@
 // The translator's helpers: which languages, how to translate a line of text, and which voice speaks it.
 // Translation uses Google's free web endpoint, with MyMemory as a back-up. Neither needs a key.
 
-export interface Lang { code: string; speech: string; name: string; label: string; flag: string }
+/** `voice` is the accent asked of Google's voice, when it differs from `code`. */
+export interface Lang { code: string; speech: string; name: string; label: string; flag: string; voice?: string }
 
 /** `code` is for translating, `speech` for listening and speaking. `label` is what the button says (in that language). */
 export const LANGS: Lang[] = [
-  { code: 'en', flag: '🇬🇧', speech: 'en-AU', name: 'English', label: 'English' },
+  { code: 'en', flag: '🇬🇧', speech: 'en-GB', voice: 'en-GB', name: 'English', label: 'English' },
   { code: 'es', flag: '🇨🇴', speech: 'es-CO', name: 'Spanish', label: 'Español' },
   { code: 'pt', flag: '🇧🇷', speech: 'pt-BR', name: 'Portuguese', label: 'Português' },
   { code: 'fr', flag: '🇫🇷', speech: 'fr-FR', name: 'French', label: 'Français' },
