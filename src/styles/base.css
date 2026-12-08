@@ -44,7 +44,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn-icon { width: var(--tap); padding: 0; }
 
 /* ---------- forms ---------- */
-.field { display: grid; gap: var(--s-2); }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); min-width: 0; }
 .field label { font-weight: 700; font-size: var(--fs-sm); color: var(--text-2); }
 .field input, .field select {
   min-height: var(--tap); padding: 0 var(--s-4);
@@ -55,7 +55,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .segmented { display: flex; gap: var(--s-1); padding: var(--s-1); background: var(--surface-2); border-radius: var(--r-pill); }
 .segmented button {
-  flex: 1; min-height: calc(var(--tap) - 8px); border: 0; border-radius: var(--r-pill);
+  flex: 1; min-width: 0; padding: 0 4px; font-size: var(--fs-sm); min-height: calc(var(--tap) - 8px); border: 0; border-radius: var(--r-pill);
   background: transparent; font-weight: 700; color: var(--text-2); cursor: pointer;
 }
 .segmented button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
@@ -66,7 +66,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: var(--r-lg); padding: var(--s-5); box-shadow: var(--shadow-1);
 }
 .card h2 { font-size: var(--fs-lg); margin-bottom: var(--s-3); }
-.stack { display: grid; gap: var(--s-4); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
 .row { display: flex; align-items: center; gap: var(--s-3); }
 .muted { color: var(--text-2); }
 .small { font-size: var(--fs-sm); }

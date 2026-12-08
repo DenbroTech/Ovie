@@ -1,3 +1,4 @@
+import { SIZES, setSizePref, sizePref } from '../../lib/pageSize';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, Image as ImageIcon, Laptop, Minus, Monitor, Pencil, Plus, Power, RefreshCw, RotateCcw, Smartphone, Trash2, UserPlus, Unlink } from 'lucide-react';
@@ -127,6 +128,7 @@ export function SettingsScreen() {
             </div>
             {theme === 'system' && <span className="hint">Automatic: dark at night ({nightLabel}), light in the day. Change the hours under Home.</span>}
           </div>
+          {thisDevice.kind !== 'wall' && <SizePicker />}
           <div className="field">
             <label htmlFor="ss">Screensaver</label>
             <select id="ss" value={ssMins} onChange={(e) => { const n = Number(e.target.value); setSsMins(n); setScreensaverMinutes(n); }}>
@@ -371,6 +373,24 @@ function PersonDialog({
 const EDGES: Array<[FrameEdge, string]> = [['left', 'Left'], ['right', 'Right'], ['top', 'Top'], ['bottom', 'Bottom']];
 
 /** Nudge each edge in until nothing is hidden behind the picture frame. Changes show straight away. */
+/** How big everything looks on this device (kept on this device only). */
+function SizePicker() {
+  const [size, setSize] = useState(sizePref);
+  return (
+    <div className="field">
+      <span className="field-label">Size on this device</span>
+      <div className="segmented" role="group" aria-label="Size">
+        {SIZES.map((s) => (
+          <button key={s.value} type="button" aria-pressed={size === s.value} onClick={() => { setSize(s.value); setSizePref(s.value); }}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <span className="hint">Makes everything in Ovie bigger or smaller, on this device only.</span>
+    </div>
+  );
+}
+
 function FrameFit() {
   const [frame, setLocal] = useState(storedFrame);
   const nudge = (edge: FrameEdge, by: number) => setLocal(setFrame({ ...frame, [edge]: frame[edge] + by }));

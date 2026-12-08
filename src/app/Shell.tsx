@@ -8,6 +8,7 @@ import { useConnection } from './ConnectionProvider';
 import { useHousehold } from './HouseholdProvider';
 import { AlarmRinger } from '../features/alarms/Alarms';
 import { Screensaver, screensaverMinutes, useIdle } from '../features/screensaver/Screensaver';
+import { applyPageSize } from '../lib/pageSize';
 import { fitWall } from '../lib/wallFit';
 import { applyFrame } from '../lib/frame';
 import { enableDragScroll } from '../lib/dragScroll';
@@ -50,7 +51,7 @@ export function Shell() {
   // The wall screen (7" 1024x600 in the frame) gets bigger text, bigger targets and no mouse pointer.
   useEffect(() => {
     const root = document.documentElement;
-    if (thisDevice?.kind !== 'wall') { delete root.dataset.device; return; }
+    if (thisDevice?.kind !== 'wall') { delete root.dataset.device; return applyPageSize(root); }
     root.dataset.device = 'wall';
     const unfit = fitWall(root);
     const unframe = applyFrame(root);
