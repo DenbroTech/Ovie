@@ -30,7 +30,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([SHELL, ASSETS, PICS, PHOTOS, FONTS, 'transformers-cache']); // the translator's speech model: big, keep it
+      const keep = new Set([SHELL, ASSETS, PICS, PHOTOS, FONTS]); // anything else (e.g. the old translator model) is cleared
       for (const key of await caches.keys()) {
         if (!keep.has(key)) await caches.delete(key);
       }

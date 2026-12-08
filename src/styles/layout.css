@@ -744,15 +744,7 @@ section + section > .group-label { margin-top: var(--s-5); }
 .tr-again { flex: none; min-height: 36px; width: 36px; padding: 0; }
 .tr-status { margin: 0; text-align: center; font-weight: 700; color: var(--text-2); }
 .tr-status.listening { color: var(--danger); }
-.tr-talks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
-.tr-talk { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s-4) var(--s-2); border-radius: var(--r-lg); border: none; background: var(--app-translate); color: #fff; font: inherit; cursor: pointer; }
-.tr-talk.theirs { background: var(--accent); color: var(--accent-ink); }
-.tr-talk.on { background: var(--danger); color: #fff; animation: tr-pulse 1.4s ease-in-out infinite; }
-.tr-talk:disabled { opacity: 0.45; cursor: default; }
-.tr-talk-lang { font-size: var(--fs-lg); font-weight: 800; }
-.tr-talk-sub { font-size: var(--fs-xs); opacity: 0.9; }
 @keyframes tr-pulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--danger) 25%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .tr-talk.on { animation: none; } }
 .tr-opts { display: flex; justify-content: center; gap: var(--s-5); font-size: var(--fs-sm); color: var(--text-2); }
 .tr-opts label { display: inline-flex; align-items: center; gap: var(--s-2); }
 .tr-type { display: flex; gap: var(--s-2); }
@@ -761,11 +753,15 @@ section + section > .group-label { margin-top: var(--s-5); }
 .tr-mic.denied { display: block; background: var(--danger-soft); color: var(--text); }
 .tr-mic p { margin: 0 0 var(--s-2); }
 .tr-mic ol { margin: 0 0 var(--s-3); padding-left: 1.3em; display: grid; gap: 4px; }
-.tr-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--surface-2); }
-.tr-modes button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border: none; border-radius: var(--r-pill); background: transparent; color: var(--text-2); font: inherit; font-weight: 700; cursor: pointer; }
-.tr-modes button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
-.tr-start { width: 100%; }
-.tr-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-.tr-bar div { height: 100%; background: var(--app-translate); transition: width 0.3s; }
-.tr-status.hearing { color: var(--danger); }
 .tr-opts { flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+
+.tr-flag { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s-3) var(--s-2) var(--s-4); border-radius: var(--r-lg); border: 3px solid transparent; background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer; }
+.tr-flag-icon { font-size: 4rem; line-height: 1.1; }
+.tr-flag-lang { font-size: var(--fs-lg); font-weight: 800; }
+.tr-flag-sub { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-2); }
+.tr-flag.on { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--surface)); animation: tr-pulse 1.4s ease-in-out infinite; }
+.tr-flag.on .tr-flag-sub { color: var(--danger); font-weight: 700; }
+.tr-flag.next { border-color: var(--app-translate); border-style: dashed; }
+.tr-flag:disabled { opacity: 0.45; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .tr-flag.on { animation: none; } }
+.tr-talks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }

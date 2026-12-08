@@ -1,18 +1,18 @@
 // The translator's helpers: which languages, how to translate a line of text, and which voice speaks it.
 // Translation uses Google's free web endpoint, with MyMemory as a back-up. Neither needs a key.
 
-export interface Lang { code: string; speech: string; name: string; label: string }
+export interface Lang { code: string; speech: string; name: string; label: string; flag: string }
 
 /** `code` is for translating, `speech` for listening and speaking. `label` is what the button says (in that language). */
 export const LANGS: Lang[] = [
-  { code: 'en', speech: 'en-AU', name: 'English', label: 'English' },
-  { code: 'es', speech: 'es-CO', name: 'Spanish', label: 'Español' },
-  { code: 'pt', speech: 'pt-BR', name: 'Portuguese', label: 'Português' },
-  { code: 'fr', speech: 'fr-FR', name: 'French', label: 'Français' },
-  { code: 'it', speech: 'it-IT', name: 'Italian', label: 'Italiano' },
-  { code: 'de', speech: 'de-DE', name: 'German', label: 'Deutsch' },
-  { code: 'zh-CN', speech: 'zh-CN', name: 'Chinese', label: '中文' },
-  { code: 'ja', speech: 'ja-JP', name: 'Japanese', label: '日本語' },
+  { code: 'en', flag: '🇦🇺', speech: 'en-AU', name: 'English', label: 'English' },
+  { code: 'es', flag: '🇨🇴', speech: 'es-CO', name: 'Spanish', label: 'Español' },
+  { code: 'pt', flag: '🇧🇷', speech: 'pt-BR', name: 'Portuguese', label: 'Português' },
+  { code: 'fr', flag: '🇫🇷', speech: 'fr-FR', name: 'French', label: 'Français' },
+  { code: 'it', flag: '🇮🇹', speech: 'it-IT', name: 'Italian', label: 'Italiano' },
+  { code: 'de', flag: '🇩🇪', speech: 'de-DE', name: 'German', label: 'Deutsch' },
+  { code: 'zh-CN', flag: '🇨🇳', speech: 'zh-CN', name: 'Chinese', label: '中文' },
+  { code: 'ja', flag: '🇯🇵', speech: 'ja-JP', name: 'Japanese', label: '日本語' },
 ];
 
 export const langOf = (code: string): Lang => LANGS.find((l) => l.code === code) ?? LANGS[0];
