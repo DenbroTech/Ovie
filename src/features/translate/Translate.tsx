@@ -49,7 +49,9 @@ export function TranslateScreen() {
   const [interim, setInterim] = useState('');
   const [error, setError] = useState('');
   const [typed, setTyped] = useState('');
-  const canListen = !!recCtor();
+  // Brave has the listening feature but switched off inside, so it never hears anything: say so up front.
+  const brave = typeof navigator !== 'undefined' && 'brave' in navigator;
+  const canListen = !!recCtor() && !brave;
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
   const [mic, setMic] = useState<MicState>('unknown');
 
@@ -236,7 +238,19 @@ export function TranslateScreen() {
           </select>
         </div>
 
-        {!canListen && <p className="tr-note">This browser can’t listen. Open Ovie in Chrome on a phone to talk; you can still type below.</p>}
+        {brave && (
+          <div className="tr-mic denied">
+            <p><b>Brave can’t listen.</b> Brave has switched off the part of the browser that turns speech into words, so no setting will fix it.</p>
+            <p>Ovie opens in Brave because it was added to your home screen from Brave. To talk to the translator, add it again from Chrome:</p>
+            <ol>
+              <li>Open the <b>Chrome</b> app and go to <b>denbrotech.github.io/Ovie</b>.</li>
+              <li>Tap <b>⋮</b> (top right) → <b>Add to Home screen</b> (or <b>Install app</b>).</li>
+              <li>Use that new Ovie icon for the translator. Chrome will ask to use the microphone: choose <b>Allow</b>.</li>
+            </ol>
+            <p>Typing below still works here, and Ovie still speaks the translation.</p>
+          </div>
+        )}
+        {!canListen && !brave && <p className="tr-note">This browser can’t listen. Open Ovie in Chrome on a phone to talk; you can still type below.</p>}
         {error && <p className="tr-note tr-error" role="alert">{error}</p>}
         {canListen && mic !== 'granted' && <MicHelp state={mic} onAllow={allowMic} />}
 
