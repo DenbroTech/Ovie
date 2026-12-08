@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { CalendarDays, Gauge, MessageSquare, UtensilsCrossed, Settings as SettingsIcon, ShoppingCart, SquareCheckBig, Tv, Wallet } from 'lucide-react';
+import { CalendarDays, Gauge, Languages, MessageSquare, UtensilsCrossed, Settings as SettingsIcon, ShoppingCart, SquareCheckBig, Tv, Wallet } from 'lucide-react';
 import { SettingsScreen } from '../features/settings/Settings';
 import { TasksScreen } from '../features/tasks/Tasks';
 import { ShoppingScreen } from '../features/shopping/Shopping';
@@ -11,6 +11,7 @@ import { PhotosScreen } from '../features/photos/Photos';
 import { AlarmsScreen } from '../features/alarms/Alarms';
 import { MenuScreen } from '../features/menu/Menu';
 import { OviemeterScreen } from '../features/meter/Oviemeter';
+import { TranslateScreen } from '../features/translate/Translate';
 
 export interface OvieApp {
   id: string;
@@ -30,6 +31,7 @@ export const APPS: OvieApp[] = [
   { id: 'watch', name: 'Watch', path: '/watch', colour: 'var(--app-watch)', icon: <Tv size={40} strokeWidth={2} />, Screen: WatchScreen },
   { id: 'menu', name: 'Menu', path: '/menu', colour: 'var(--app-menu)', icon: <UtensilsCrossed size={40} strokeWidth={2} />, Screen: MenuScreen },
   { id: 'oviemeter', name: 'Oviemeter', path: '/oviemeter', colour: 'var(--app-meter)', icon: <Gauge size={40} strokeWidth={2} />, Screen: OviemeterScreen },
+  { id: 'translate', name: 'Translate', path: '/translate', colour: 'var(--app-translate)', icon: <Languages size={40} strokeWidth={2} />, Screen: TranslateScreen },
   { id: 'finances', name: 'Finances', path: '/finances', colour: 'var(--app-casa)', icon: <Wallet size={40} strokeWidth={2} />, Screen: FinancesScreen },
   { id: 'settings', name: 'Settings', path: '/settings', colour: 'var(--app-settings)', icon: <SettingsIcon size={40} strokeWidth={2} />, Screen: SettingsScreen },
 ];
