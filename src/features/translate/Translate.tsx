@@ -92,7 +92,7 @@ export function TranslateScreen() {
   const readOut = useCallback((text: string, code: string) => {
     const l = langOf(code);
     const p = prefsRef.current;
-    const run = voiceRef.current.then(() => (aliveRef.current ? say(text, l.code, l.speech, { slow: p.slow, natural: p.natural }) : undefined));
+    const run = voiceRef.current.then(() => (aliveRef.current ? say(text, l.voice ?? l.code, l.speech, { slow: p.slow, natural: p.natural }) : undefined));
     voiceRef.current = run.catch(() => undefined);
     return voiceRef.current;
   }, []);

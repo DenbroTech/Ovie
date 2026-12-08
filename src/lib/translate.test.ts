@@ -46,5 +46,8 @@ describe('translateText', () => {
     expect(await translateText('Hi', 'en', 'en')).toBe('Hi');
     expect(fetch).not.toHaveBeenCalled();
   });
-  it('knows its languages', () => expect(langOf('es').speech).toBe('es-CO'));
+  it('knows its languages', () => {
+    expect(langOf('es').speech).toBe('es-CO');
+    expect(langOf('en').speech).toBe('en-GB');
+  });
 });
