@@ -16,7 +16,7 @@ import { useConnection } from '../../app/ConnectionProvider';
 import { supabase } from '../../lib/supabase';
 import { friendlyError } from '../../lib/errors';
 import { useLive } from '../../lib/live';
-import { addDays, dayLabel, expandEvents, occurrenceWhen, parseIso, repeatText, timeLabel, toIso, todayIso, type EventRepeat, type Occurrence } from '../../lib/dates';
+import { addDays, allDayDate, dayLabel, expandEvents, occurrenceWhen, parseIso, repeatText, timeLabel, toIso, todayIso, type EventRepeat, type Occurrence } from '../../lib/dates';
 import type { Member } from '../../lib/types';
 
 export interface CalEvent {
@@ -234,7 +234,7 @@ function EventSheet({ event, newOn, householdId, myId, members, favourites, onCl
   onClose: () => void; onSaved: () => void;
 }) {
   const toast = useToast();
-  const start = event ? localParts(event.starts_at) : { date: newOn, time: '09:00' };
+  const start = event ? (event.all_day ? { date: allDayDate(event.starts_at), time: '09:00' } : localParts(event.starts_at)) : { date: newOn, time: '09:00' };
   const end = event?.ends_at ? localParts(event.ends_at) : null;
   const [title, setTitle] = useState(event?.title ?? '');
   const [date, setDate] = useState(start.date);
@@ -242,7 +242,7 @@ function EventSheet({ event, newOn, householdId, myId, members, favourites, onCl
   const [from, setFrom] = useState(start.time);
   const [to, setTo] = useState(end?.time ?? '');
   // over several days: the last day (an all-day event's end is stored as the start of the day after)
-  const savedLast = !event?.ends_at ? start.date : event.all_day ? addDays(localParts(event.ends_at).date, -1) : end!.date;
+  const savedLast = !event?.ends_at ? start.date : event.all_day ? addDays(allDayDate(event.ends_at), -1) : end!.date;
   const [multi, setMulti] = useState(savedLast > start.date);
   const [endDate, setEndDate] = useState(savedLast > start.date ? savedLast : addDays(start.date, 1));
   const [who, setWho] = useState<string | null>(event ? event.member_id : null);

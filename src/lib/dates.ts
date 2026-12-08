@@ -108,6 +108,14 @@ function step(d: Date, repeat: EventRepeat, n: number): Date {
 
 /** All occurrences on days between fromIso and toIso (inclusive), sorted by start. An event that runs over several
  *  days (a weekend away, a holiday) gives one occurrence per day it covers, numbered with dayIndex / days. */
+/** The calendar date of an all-day event's start or end. All-day events are saved as midnight wherever the phone
+ *  was, so the instant alone gives a different day in another country (midnight in Brisbane is the afternoon
+ *  before in Colombia). Midnight anywhere from Hawaii (UTC−10) to New Zealand in summer (UTC+13), plus 13 hours,
+ *  falls on that same date in UTC. */
+export function allDayDate(iso: string): string {
+  return new Date(new Date(iso).getTime() + 13 * 3_600_000).toISOString().slice(0, 10);
+}
+
 export function expandEvents<E extends EventLike>(events: E[], fromIso: string, toIsoStr: string): Occurrence<E>[] {
   const from = parseIso(fromIso).getTime();
   const to = parseIso(addDays(toIsoStr, 1)).getTime();
@@ -124,8 +132,11 @@ export function expandEvents<E extends EventLike>(events: E[], fromIso: string, 
     }
   };
   for (const ev of events) {
-    const start = new Date(ev.starts_at);
-    const dur = ev.ends_at ? new Date(ev.ends_at).getTime() - start.getTime() : null;
+    // all-day: the same date wherever you are (see allDayDate), as midnight here
+    const start = ev.all_day ? parseIso(allDayDate(ev.starts_at)) : new Date(ev.starts_at);
+    const dur = !ev.ends_at ? null
+      : ev.all_day ? parseIso(allDayDate(ev.ends_at)).getTime() - start.getTime()
+      : new Date(ev.ends_at).getTime() - start.getTime();
     if (ev.repeat === 'none') {
       if (start.getTime() < to && (start.getTime() >= from || (dur !== null && start.getTime() + dur > from))) add(ev, start, dur);
       continue;
