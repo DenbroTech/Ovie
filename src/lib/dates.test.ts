@@ -108,3 +108,19 @@ describe('events over several days', () => {
     expect(countdowns([ev], '2026-10-16')).toEqual([]);
   });
 });
+
+import { allDayDate } from './dates';
+describe('all-day events keep their date in another country', () => {
+  it('midnight anywhere from Hawaii to New Zealand is that date', () => {
+    expect(allDayDate('2026-12-06T14:00:00Z')).toBe('2026-12-07'); // midnight 7 Dec in Brisbane
+    expect(allDayDate('2026-12-07T05:00:00Z')).toBe('2026-12-07'); // midnight 7 Dec in Medellín
+    expect(allDayDate('2026-12-06T11:00:00Z')).toBe('2026-12-07'); // midnight 7 Dec in Auckland (summer)
+    expect(allDayDate('2026-12-07T10:00:00Z')).toBe('2026-12-07'); // midnight 7 Dec in Hawaii
+    expect(allDayDate('2026-12-07T00:00:00Z')).toBe('2026-12-07'); // midnight 7 Dec in London
+  });
+  it('an all-day event saved in Brisbane shows on its day in Medellín', () => {
+    const ev = { id: 'e', title: 'Velitas', starts_at: '2026-12-06T14:00:00Z', ends_at: '2026-12-07T14:00:00Z', all_day: true, repeat: 'none' as const, repeat_every: 1 };
+    const occ = expandEvents([ev], '2026-12-01', '2026-12-31');
+    expect(occ.map((o) => o.day)).toEqual(['2026-12-07']);
+  });
+});
