@@ -754,3 +754,7 @@ section + section > .group-label { margin-top: var(--s-5); }
 .tr-opts label { display: inline-flex; align-items: center; gap: var(--s-2); }
 .tr-type { display: flex; gap: var(--s-2); }
 .tr-type input { flex: 1; min-width: 0; min-height: var(--tap); border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 var(--s-4); font: inherit; }
+.tr-mic { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-3); border-radius: var(--r-md); background: var(--surface-2); font-size: var(--fs-sm); color: var(--text-2); }
+.tr-mic.denied { display: block; background: var(--danger-soft); color: var(--text); }
+.tr-mic p { margin: 0 0 var(--s-2); }
+.tr-mic ol { margin: 0 0 var(--s-3); padding-left: 1.3em; display: grid; gap: 4px; }
