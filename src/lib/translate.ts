@@ -5,7 +5,7 @@ export interface Lang { code: string; speech: string; name: string; label: strin
 
 /** `code` is for translating, `speech` for listening and speaking. `label` is what the button says (in that language). */
 export const LANGS: Lang[] = [
-  { code: 'en', flag: '🇦🇺', speech: 'en-AU', name: 'English', label: 'English' },
+  { code: 'en', flag: '🇬🇧', speech: 'en-AU', name: 'English', label: 'English' },
   { code: 'es', flag: '🇨🇴', speech: 'es-CO', name: 'Spanish', label: 'Español' },
   { code: 'pt', flag: '🇧🇷', speech: 'pt-BR', name: 'Portuguese', label: 'Português' },
   { code: 'fr', flag: '🇫🇷', speech: 'fr-FR', name: 'French', label: 'Français' },
